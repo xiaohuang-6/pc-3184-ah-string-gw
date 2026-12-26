@@ -1,0 +1,128 @@
+{
+  "ah_bps_and_derrick": {
+    "bogomolny_residual": "0",
+    "bps_fraction_identity": "f_D = 1 - 2*f_B at beta = 1",
+    "bps_mu_over_2pi_phi02": "1",
+    "derrick_dE_ds_at_1": "2*E_B - 2*E_V",
+    "derrick_virial_theorem": "E_B(beta) == E_V(beta) for all beta > 0",
+    "norm_A_1703": {
+      "beta_ms2_over_mv2": "lam/e**2",
+      "bps_condition": "lambda = e^2",
+      "ms2": "2*lam*phi0**2",
+      "mu_bps": "2*pi*phi0^2",
+      "mv2": "2*e**2*phi0**2",
+      "paper_L512_rs_bug": "writes (sqrt(lambda/2)*phi0)^(-1) instead of (sqrt(2*lambda)*phi0)^(-1) (factor 2)",
+      "paper_L513_rg_bug": "writes (e*phi0)^(-1) instead of (sqrt(2)*e*phi0)^(-1) (factor sqrt(2))",
+      "paper_L551_H_pot_bug": "writes (1/4)*lambda instead of (1/2)*lambda",
+      "paper_tStrEne_bug": "writes critical coupling lambda = 2*e^2 instead of lambda = e^2"
+    },
+    "norm_B_2507": {
+      "bps_condition": "lambda = 2*e^2",
+      "ms2": "lam*v**2",
+      "mu_bps": "2*pi*v^2",
+      "mv2": "2*e**2*v**2",
+      "paper_L113_tension_bug": "writes pi*v^2*ln(...) instead of 2*pi*v^2*ln(...) (factor 2)"
+    },
+    "norm_C_2408": {
+      "bps_condition": "e^2 = 2*lambda",
+      "ms2": "2*lam*v**2",
+      "mu_bps": "pi*v^2",
+      "mv2": "e**2*v**2"
+    },
+    "two_vector_decay_threshold_beta": "4 (m_s = 2*m_v)"
+  },
+  "all_assertions_passed": true,
+  "kinetic_branch_and_slopes": {
+    "exact_characteristic_primitives": {
+      "sigma_0": {
+        "general_eos_density_factor": "((1 + alpha/lam_0)^(3*(1 - nu)) - 1)",
+        "gw_energy_fraction_exact": "lam_g / (lam_g + kap_p)",
+        "integral_x": "x / (1 + kap_p/lam_g)",
+        "rd_bos_density_factor": "((1 + alpha/lam_0)^(3/2) - 1)"
+      },
+      "sigma_1": {
+        "F_u": "u - log(u + 1)",
+        "derivative_check_zero": true,
+        "gw_fraction_formula": "((x - log(x + 1))/x)",
+        "substitution": "u = (ell/ell_c)^(1)"
+      },
+      "sigma_1_2": {
+        "F_u": "u**2 - 2*u + 2*log(u + 1)",
+        "derivative_check_zero": true,
+        "gw_fraction_formula": "((-2*sqrt(x) + x + 2*log(sqrt(x) + 1))/x)",
+        "substitution": "u = (ell/ell_c)^(1/2)"
+      },
+      "sigma_1_3": {
+        "F_u": "u**3 - 3*u**2/2 + 3*u - 3*log(u + 1)",
+        "derivative_check_zero": true,
+        "gw_fraction_formula": "((-3*x**(2/3)/2 + 3*x**(1/3) + x - 3*log(x**(1/3) + 1))/x)",
+        "substitution": "u = (ell/ell_c)^(1/3)"
+      },
+      "sigma_2": {
+        "F_u": "sqrt(u) - atan(sqrt(u))",
+        "derivative_check_zero": true,
+        "gw_fraction_formula": "((x - atan(x))/x)",
+        "substitution": "u = (ell/ell_c)^(2)"
+      }
+    },
+    "gw_dominated_peak_slope_nu": "2*(2*nu - 1)/(nu - 1)",
+    "gw_dominated_peak_slope_w": "2*(3*w - 1)/(3*w + 1)",
+    "gw_dominated_t_max_crossover_w": "1/9 (nu = 3/5)",
+    "note_on_sigma_gt_1_3_in_rd": "For sigma > sigma_crit(RD) the t-integral at fixed l < ell_dec is UV-dominated at late t = min(t_0, t_cr(ell_i)), yielding fixed-t slope -(1+sigma) per mode and 1-q after harmonic summation!",
+    "particle_dominated_exact_harmonic_sum_uv_slope": "max(-1 - sigma, 1 - q) for q > 1 (saturates at 1 - q for all sigma > q - 2)",
+    "particle_dominated_exact_single_mode_uv_slope_fixed_t": "-sigma - 1",
+    "particle_dominated_integrand_t_exp": "(-3*nu*sigma + nu*(sigma + 1)*(sigma + 5) - sigma - 4)/(sigma + 1)",
+    "particle_dominated_n_t_exponent": "(-3*nu*sigma - sigma - 4)/(sigma + 1)",
+    "particle_dominated_rd_sigma_crit": [
+      "-3/2 + sqrt(13)/2"
+    ],
+    "particle_dominated_rd_single_mode_slope_if_tmin": {
+      "0": "0",
+      "1/2": "-3",
+      "1/3": "-3/2",
+      "2/3": "-6"
+    },
+    "sigma_0_rd_plateau_suppression_check": "((1+alpha/lam_0)^(3/2)-1) / ((1+alpha/lam_g)^(3/2)-1) * (lam_g/lam_0) -> ~ (3/2)*(alpha*lam_g/lam_0^(5/2)) * ..."
+  },
+  "okada_seto_and_pta": {
+    "gmu_log_slope_pure_ng_rd": "1/2",
+    "gmu_log_slope_ratio": 4,
+    "gmu_log_slope_sigma0_particle_rd": "2",
+    "okada_seto_L316_exact_coeff": "1/2 (paper wrote 1/4)",
+    "okada_seto_L460_over_L459": "delta**2",
+    "okada_seto_L504_over_L521": "2",
+    "okada_seto_R_ratio": "7*delta**2*m**3/(180*mZp)",
+    "okada_seto_lcr_factor_from_L504": 8,
+    "pta_ePh_paper_over_exact": "f**(6 - 4*alpha_s)",
+    "pta_mbhb_gamma": "13/3",
+    "pta_mbhb_omega_tilt": "2/3",
+    "pta_omega_from_hc": "2*pi**2*A_gwb**2*f**(2*alpha_s + 2)/(3*H0**2*fstar**(2*alpha_s))",
+    "secluded_eps_bbn_at_0p2": "0.35",
+    "secluded_eps_bbn_of_dNeff": "7*dNeff/4",
+    "vos_Ar_formula": "F_v*c_t*vr/(f_r*xr**3)"
+  },
+  "schema": "pc3184-symbolic-proofs/1",
+  "sympy_version": "1.14.0",
+  "uetc_and_large_n": {
+    "general_eos_uetc_k_exponent": "2 - 2*p",
+    "general_eos_w_of_p": "(2 - p)/(3*p)",
+    "green_osc_avg": "(Hc**2 + k**2)*cos(k*(tp - tpp))/2",
+    "large_n_A_MD": "945*pi/32",
+    "large_n_A_RD": "5*pi/4",
+    "large_n_T0_formula": "3*gam + 3/4",
+    "large_n_bessel_ode_residual": "0",
+    "phi2uetc_paper_over_exact_ratio": "k**3",
+    "rd_energy_loss_2507_L252_check": "d(ln(1/H))/dt = -Hdot/H = +2H in RD (paper writes +H)",
+    "superhorizon_ir_k_exponent_all_p": 3,
+    "tt_projector_idempotent": true,
+    "tt_projector_trace": 2,
+    "tt_projector_traceless": true,
+    "tt_projector_transverse": true,
+    "uetc_exponents_by_era": {
+      "MD_p2": -2,
+      "RD_p1": 0,
+      "kination_p1_2": 1
+    },
+    "vos_ah_eps_tilde_identity": "2*xid_conf*(1 - p*v^2) == 2*xid_phys*(1 - nu*(1 + v^2)) == c_tilde*v"
+  }
+}

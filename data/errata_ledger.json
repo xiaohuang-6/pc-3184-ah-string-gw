@@ -1,0 +1,256 @@
+{
+  "schema": "pc3184-errata-ledger/1",
+  "problem": "PC-003184",
+  "count": 22,
+  "papers_audited": 10,
+  "severity_counts": {
+    "major": 6,
+    "moderate": 7,
+    "minor": 9
+  },
+  "note": "No copyrighted arXiv tarballs or .tex files are redistributed. Each quoted_snippet is verified verbatim against the open-access arXiv e-print source during local preflight.",
+  "errata": [
+    {
+      "id": "E1",
+      "arxiv_id": "2512.18822",
+      "local_relpath": "2512.18822/versionArXiv_V2.tex",
+      "location": "L536, Eq. (e:Ph)",
+      "severity": "major",
+      "category": "sign_error",
+      "quoted_snippet": "P_h(f)=\\frac{h^2_c(f)}{12\\pi^2f^3}=\\frac{A_{\\rm GWB}^2}{12\\pi^2}\\frac{f^{\\gamma}}{(1{\\rm yr}^{-1})^{2\\alpha}}",
+      "exact_correction": "Exponent of f must be -\\gamma (not +\\gamma): P_h(f) = (A_GWB^2 / (12 pi^2)) f^{-\\gamma} / (1 yr^{-1})^{2\\alpha}, giving dimensions [s^3] and the physical red-tilted spectrum f^{-13/3} for circular binaries (\\alpha = -2/3).",
+      "verification": "SymPy check in src/symbolic_proofs.py: paper_ePh / exact = f^{2\\gamma} = f^{26/3} for \\gamma=13/3."
+    },
+    {
+      "id": "E2",
+      "arxiv_id": "2512.18822",
+      "local_relpath": "2512.18822/versionArXiv_V2.tex",
+      "location": "L718, Table 1 (tab:pta_results)",
+      "severity": "moderate",
+      "category": "header_exponent_error",
+      "quoted_snippet": "A_{\\rm GWB}/10^{15}",
+      "exact_correction": "Column headers must read A_{\\rm GWB} \\times 10^{15} (or A_{\\rm GWB}/10^{-15}), since NANOGrav reports A_{\\rm GWB} \\simeq 2.4 \\times 10^{-15}, not 2.4 \\times 10^{15}.",
+      "verification": "80-dps Arb conversion in src/arb_certify.py confirms A = 2.4e-15 maps to h^2 Omega_GW(f_yr) = 3.62e-9."
+    },
+    {
+      "id": "E3",
+      "arxiv_id": "2606.26805",
+      "local_relpath": "2606.26805/draft.tex",
+      "location": "L460 (vs L459 and L519)",
+      "severity": "major",
+      "category": "dimensional_error",
+      "quoted_snippet": "\\left(\\frac{m \\delta}{2} \\right)^2\\frac{9m \\delta^{4/3} }{1280 (2\\pi)^4 \\ell^{1/3} }",
+      "exact_correction": "Off by \\delta^2 (dimensionless E^0 instead of power E^2). Exact simplification of L459 is (9/(4*1280*(2 pi)^4)) * m^3 * \\delta^{4/3} / \\ell^{1/3}, which matches L519.",
+      "verification": "SymPy ratio in src/symbolic_proofs.py: Ppsi_460 / Ppsi_459 = \\delta^2, Ppsi_459 / Ppsi_519 = 1."
+    },
+    {
+      "id": "E4",
+      "arxiv_id": "2606.26805",
+      "local_relpath": "2606.26805/draft.tex",
+      "location": "L504 (vs L521 and L548)",
+      "severity": "major",
+      "category": "factor_of_2",
+      "quoted_snippet": "\\frac{ 81  \\ell^{2/3} }{224(2\\pi)^4  }\\frac{q_\\mathrm{UV}^{14/3}}{\\ell m_{Z'}^3}",
+      "exact_correction": "Factor-of-2 mismatch between L504 (denominator 224) and L521/L548 (denominators 448 and 1792 = 4*448); propagates to a factor of 2^3 = 8 in \\ell_{\\rm cr} \\propto P_{Z'Z'}^3.",
+      "verification": "SymPy ratio PZ_504 / PZ_521 = 2; 80-dps Arb check c_504 / c_548 = 8 (note R_531 = 7/180 uses 448)."
+    },
+    {
+      "id": "E5",
+      "arxiv_id": "2606.26805",
+      "local_relpath": "2606.26805/draft.tex",
+      "location": "L316 (vs L309, Eq. eq:x.series)",
+      "severity": "moderate",
+      "category": "factor_of_2",
+      "quoted_snippet": "+ \\frac{1}{4}\\left(\\mathbf{a}_0''+\\mathbf{b}_0''\\right)\\zeta +\\cdots",
+      "exact_correction": "Differentiating (1/4)(a_0'' + b_0'') \\zeta^2 in L309 with respect to \\zeta yields (1/2)(a_0'' + b_0'') \\zeta, not (1/4).",
+      "verification": "SymPy diff((1/4)*abb*zeta^2, zeta) = (1/2)*abb*zeta."
+    },
+    {
+      "id": "E6",
+      "arxiv_id": "2606.26805",
+      "local_relpath": "2606.26805/draft.tex",
+      "location": "L526",
+      "severity": "minor",
+      "category": "missing_dimensionful_factor",
+      "quoted_snippet": "P_{Z'Z'} \\propto (\\delta/\\ell)^{1/3}",
+      "exact_correction": "Missing \\delta^{-1} (and m_{Z'}/\\delta dependence): L521/L548 give P_{Z'Z'} \\propto m_{Z'} \\ell^{-1/3} \\delta^{-2/3} = (m_{Z'}/\\delta)(\\delta/\\ell)^{1/3}.",
+      "verification": "Dimensional analysis: [P_{Z'Z'}] = E^2 while (\\delta/\\ell)^{1/3} is dimensionless."
+    },
+    {
+      "id": "E7",
+      "arxiv_id": "2606.26805",
+      "local_relpath": "2606.26805/draft.tex",
+      "location": "L618",
+      "severity": "minor",
+      "category": "inequality_typo",
+      "quoted_snippet": "\\ell_\\mathrm{i} &\\simeq \\Gamma G\\mu  t+ \\ell     & \\mathrm{for} \\qquad t>t_\\mathrm{cr}",
+      "exact_correction": "The \\ell > \\ell_{\\rm cr} branch applies for t < t_{\\rm cr} (not t > t_{\\rm cr}, which duplicates L620).",
+      "verification": "Follows from L602 and L611: \\ell(t) is strictly decreasing with t."
+    },
+    {
+      "id": "E8",
+      "arxiv_id": "2007.03337",
+      "local_relpath": "2007.03337/ONGWs.tex",
+      "location": "L406 and L415 (vs L420)",
+      "severity": "moderate",
+      "category": "missing_sqrt",
+      "quoted_snippet": "a_{\\rm RD}(t) = a_0^2\\sqrt{\\Omega_{\\rm rad}^{(0)}}H_0\\int \\mathcal{R}_{t'}dt'",
+      "exact_correction": "Friedmann equation \\dot{a} = a^2 H gives a_{\\rm RD}(t) = a_0^2 \\sqrt{\\Omega_{\\rm rad}^{(0)}} H_0 \\int \\sqrt{\\mathcal{R}_{t'}} dt' \\simeq a_0^2 \\sqrt{\\Omega_{\\rm rad}^{(0)}} H_0 \\sqrt{\\mathcal{R}_*} t (needed so that a_1 a_2 / (H^2 a^4) \\propto \\mathcal{R}_*/\\mathcal{R}_t matches L420).",
+      "verification": "SymPy check: (sqrt(R_star))^2 / R_t = R_star / R_t; without sqrt L420 would carry R_star^2 / R_t."
+    },
+    {
+      "id": "E9",
+      "arxiv_id": "2007.03337",
+      "local_relpath": "2007.03337/ONGWs.tex",
+      "location": "L1121, Eq. (eq:Phi2UETC)",
+      "severity": "moderate",
+      "category": "dimensional_error",
+      "quoted_snippet": "f(k,t) \\equiv \\pi\\sqrt{6A}k^{3/2}{J_\\nu(kt)}(kt)^{3/2-\\nu}",
+      "exact_correction": "Off by a factor of k^3 (dimension L^{-3/2} instead of L^{3/2}): should be f(k,t) = \\pi \\sqrt{6 A} t^{3/2} J_\\nu(kt) (kt)^{-\\nu} to reproduce f(k,t) f(k,t') = 6 \\pi^2 A (t t')^{3/2} J_\\nu(kt) J_\\nu(kt') / ((kt)^\\nu (kt')^\\nu).",
+      "verification": "SymPy ratio: (k^{3/2} (kt)^{3/2-\\nu}) / (t^{3/2} (kt)^{-\\nu}) = k^3."
+    },
+    {
+      "id": "E10",
+      "arxiv_id": "1703.06696",
+      "local_relpath": "1703.06696/AHScaling_v3.tex",
+      "location": "L485 vs L512-513, L534, L551, and Table 2 (L851, L865, L962)",
+      "severity": "major",
+      "category": "normalization_inconsistency",
+      "quoted_snippet": "critical coupling ($\\la = 2e^2$)",
+      "exact_correction": "Action L485 sets V = (\\lambda/2)(|\\phi|^2-\\phi_0^2)^2 and (1/(4e^2)) F^2, which gives m_s = \\sqrt{2\\lambda}\\phi_0, m_v = \\sqrt{2}e\\phi_0, \\beta = m_s^2/m_v^2 = \\lambda/e^2, and critical coupling \\lambda = e^2. However, L512-513 write r_s = (\\sqrt{\\lambda/2}\\phi_0)^{-1}, r_g = (e\\phi_0)^{-1}; L534 writes \\beta = \\sqrt{2\\lambda}/e; L551 writes V = (\\lambda/4)(|\\phi|^2-\\phi_0^2)^2; and Tables 2-3 state \\lambda = 2e^2.",
+      "verification": "Exact SymPy Bogomolny completion in src/symbolic_proofs.py (bps_diff = 0) and C++17 BVP B(1) = 1.000000."
+    },
+    {
+      "id": "E11",
+      "arxiv_id": "1703.06696",
+      "local_relpath": "1703.06696/AHScaling_v3.tex",
+      "location": "L582-L583",
+      "severity": "moderate",
+      "category": "sign_error",
+      "quoted_snippet": "F_\\bx^n &=& \\frac{\\pa {\\cal H}_\\bx }{ \\pa {\\phi}^n_{\\bf x}}",
+      "exact_correction": "Missing minus sign in Hamilton's equations for both F_\\bx^n = -\\partial \\mathcal{H}_\\bx / \\partial \\phi_\\bx^n and G_{i,\\bx}^n = -\\partial \\mathcal{H}_\\bx / \\partial \\theta_{i,\\bx}^n (leapfrog updates add +F \\Delta t and +G \\Delta t).",
+      "verification": "Hamilton's canonical equations dp/dt = -\\partial H / \\partial q."
+    },
+    {
+      "id": "E12",
+      "arxiv_id": "2507.00685",
+      "local_relpath": "2507.00685/output.tex",
+      "location": "L112 (vs L74 and L78, Eq. eq:tension)",
+      "severity": "major",
+      "category": "factor_of_2",
+      "quoted_snippet": "\\mu_{g}=\\pi v^2\\ln\\left(\\frac{m_s}{H}\\frac{\\gamma}{\\sqrt{\\xi}}\\right)",
+      "exact_correction": "With L74 L = (D_\\mu\\Phi)^\\dagger(D^\\mu\\Phi) and L78 V = (\\lambda/4)(|\\Phi|^2-v^2)^2, the VEV is |\\langle\\Phi\\rangle| = v (not v/\\sqrt{2}), so both global and local tensions carry prefactor 2\\pi v^2, not \\pi v^2.",
+      "verification": "Exact SymPy radial integral \\int_0^{2\\pi} d\\theta \\int r dr (v^2/r^2) = 2\\pi v^2 \\ln(R/r_s) and BPS \\mu = 2\\pi v^2."
+    },
+    {
+      "id": "E13",
+      "arxiv_id": "2507.00685",
+      "local_relpath": "2507.00685/output.tex",
+      "location": "L252, Eq. (eq:power_loss_global)",
+      "severity": "moderate",
+      "category": "factor_of_2",
+      "quoted_snippet": "\\frac{\\mu_0}{\\mu}\\left(H+\\frac{\\dot{\\gamma}}{\\gamma}-\\frac{\\dot{\\xi}}{2\\xi}\\right)",
+      "exact_correction": "In radiation domination H = 1/(2t), so d/dt ln(m_s/H) = -\\dot{H}/H = +2H (not +H). The subleading \\mu_0/\\mu term must contain 2H + \\dot{\\gamma}/\\gamma - \\dot{\\xi}/(2\\xi).",
+      "verification": "RD Friedmann relation \\dot{H} = -2 H^2 verified directly."
+    },
+    {
+      "id": "E14",
+      "arxiv_id": "2507.00685",
+      "local_relpath": "2507.00685/output.tex",
+      "location": "L348 and L350 (vs L90)",
+      "severity": "moderate",
+      "category": "factor_of_2",
+      "quoted_snippet": "\\partial_iE_i=ea^2\\textnormal{Im}(\\Phi^{\\dagger}\\Phi^{\\prime})",
+      "exact_correction": "Drops the factor of 2 relative to L90 (\\partial_i E_i = 2 e a^2 Im(\\Phi^\\dagger \\Phi')). With L90 and m_v^2 = 2 e^2 v^2, the scalar-phase term in L348 simplifies to (\\partial_i E_i)^2 / (a^2 m_v^2), without the leading factor of 2.",
+      "verification": "Direct substitution: (2/v^2) * (\\partial_i E_i / (2e))^2 = (\\partial_i E_i)^2 / (2 e^2 v^2) = (\\partial_i E_i)^2 / m_v^2."
+    },
+    {
+      "id": "E15",
+      "arxiv_id": "2408.02364",
+      "local_relpath": "2408.02364/main.tex",
+      "location": "L634-L639 vs L623-L628, Table 1 (tab:artificialIC)",
+      "severity": "major",
+      "category": "duplicated_table",
+      "quoted_snippet": "213.8 & 480.7 & 1088.4",
+      "exact_correction": "All six Type II rows (L634-L639, ending with 408.5 & 936.3 & 4382.9) identically duplicate Type I rows 9-14 (L623-L628, v1=0.3, v2=0.6) instead of reporting distinct Type II simulation measurements.",
+      "verification": "Direct line-by-line comparison of main.tex L623-628 and L634-639 (6/6 exact duplicates)."
+    },
+    {
+      "id": "E16",
+      "arxiv_id": "2508.05395",
+      "local_relpath": "2508.05395/main.tex",
+      "location": "L1580, Appendix A (app:GWB_derivation)",
+      "severity": "minor",
+      "category": "swapped_exponent",
+      "quoted_snippet": "\\#_{\\rm loop}^j(t_e) = \\frac{2j}{f_e}{\\tt n}\\left(\\frac{2j}{f_e^2},t_e\\right) (- d f_e)",
+      "exact_correction": "Swapped exponent 2: should be (2j / f_e^2) n(2j / f_e, t_e) (-df_e), matching the immediately following line L1585.",
+      "verification": "Chain rule for l = 2j/f_e gives |dl| = (2j/f_e^2) df_e."
+    },
+    {
+      "id": "E17",
+      "arxiv_id": "2606.26805",
+      "local_relpath": "2606.26805/draft.tex",
+      "location": "L217 (vs L200 and L211)",
+      "severity": "minor",
+      "category": "spurious_factor",
+      "quoted_snippet": "\\nu_\\mathrm{r} =\\frac{\\sqrt{1-v_i^2}\\mu}{\\gamma^{5/2}}",
+      "exact_correction": "Spurious factor of \\mu in the dimensionless constant \\nu_r (L211 already writes \\rho_L = \\mu \\nu_r / (t^{3/2} \\ell^{3/2})).",
+      "verification": "Dimensional consistency between L200, L211, and L217."
+    },
+    {
+      "id": "E18",
+      "arxiv_id": "2007.03337",
+      "local_relpath": "2007.03337/ONGWs.tex",
+      "location": "L443",
+      "severity": "minor",
+      "category": "reciprocal_typo",
+      "quoted_snippet": "equal to the horizon $1/t_{\\rm eq}$",
+      "exact_correction": "Comoving horizon at matter-radiation equality is t_{\\rm eq} (dimension of length), not 1/t_{\\rm eq} (dimension of wavenumber).",
+      "verification": "Dimensional consistency with \\pi / k_{\\rm eq} having dimension of length."
+    },
+    {
+      "id": "E19",
+      "arxiv_id": "2408.02364",
+      "local_relpath": "2408.02364/main.tex",
+      "location": "L266, L231, L280, and L573 (vs L555)",
+      "severity": "minor",
+      "category": "multiple_formula_and_rounding_typos",
+      "quoted_snippet": "\\gamma_1=(1-v_1^2)^{1/2}",
+      "exact_correction": "Lorentz factor is \\gamma_1 = (1-v_1^2)^{-1/2} (exponent sign flip). Also L231 defines \\Delta\\eta_{\\rm ef} without subtracting \\eta_0; L280 writes A_0 instead of \\bar{A}_0; and L573 rounds P_GW/P_part = 54/7.8 = 6.92 +/- 2.07 (L555) down to ~5 (27.8% offset).",
+      "verification": "80-dps Arb check in src/arb_certify.py: 54/(1/0.129) = 6.966 (using unrounded d1=0.129) and 54/7.8 = 6.9231."
+    },
+    {
+      "id": "E20",
+      "arxiv_id": "2404.02705",
+      "local_relpath": "2404.02705/NG15.tex",
+      "location": "L160 and L230",
+      "severity": "minor",
+      "category": "notation_typo",
+      "quoted_snippet": "\\frac{1}{\\rho_c}\\frac{d\\ln\\rho^{\\rm (NG)}_{\\rm gw}}{d\\ln f}",
+      "exact_correction": "Should be (1/\\rho_c) d\\rho_{\\rm gw}^{(NG)} / d\\ln f (spurious \\ln in numerator). Also L230 has subscript typo 20(G\\mu)^{1+2\\chi{r/m}} instead of \\chi_{r/m}.",
+      "verification": "Standard definition of \\Omega_{\\rm GW}(f) matches Eq. (L160) RHS."
+    },
+    {
+      "id": "E21",
+      "arxiv_id": "1909.00819",
+      "local_relpath": "1909.00819/main.tex",
+      "location": "L178 (and L965) and L222",
+      "severity": "minor",
+      "category": "editorial_typo",
+      "quoted_snippet": "Changing variables from $t'$ to $x'=l/t'$",
+      "exact_correction": "L222 should read x' = l'/t' (not l/t', since l' is the loop length at formation t'). Also L178/L965 contain a duplicate differential dz outside the integral.",
+      "verification": "Matches Eq. (eqn:BOS-integral) variable change in L224."
+    },
+    {
+      "id": "E22",
+      "arxiv_id": "1709.02693",
+      "local_relpath": "1709.02693/stochastic-gw-from-strings.tex",
+      "location": "L91-L92",
+      "severity": "minor",
+      "category": "missing_exponent",
+      "quoted_snippet": "power emitted is $\\Gamma G",
+      "exact_correction": "Gravitational wave power emitted by a cosmic string loop is \\Gamma G \\mu^2 (not \\Gamma G \\mu).",
+      "verification": "Dimensional analysis: [G \\mu^2] = E^2 (power), whereas [G \\mu] = E^0 (dimensionless)."
+    }
+  ]
+}

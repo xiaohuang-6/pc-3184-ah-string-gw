@@ -1,0 +1,23 @@
+{
+  "file_count": 17,
+  "files": {
+    "LICENSE": "9569e752529ce74e86842f84f001d85eedc8dc0cd578d5e4511e3a6e7758b884",
+    "LICENSE-PROSE": "42518a1d71f0335c3d0cbae702dcb2739903654d61e9c831d46aba49433853d5",
+    "README.md": "4faf7bfbdd9bed8a9c2b0fcca7e5d178b34fbd8fdd195e6b6bc30dab1230416d",
+    "check_output.txt": "9bce6cb833d7385e6966fe78712611bc55fb39981de7254d75cd7fac0dce4699",
+    "data/arb_certificates.json": "638103ce19bd12ea4254eb3088109ce81afb7e128c378c131508407022c2fbea",
+    "data/errata_ledger.json": "0bdc43211b7c6096ded5c55611bb6fc253fcfda402e82168b9aae28ebf8c9f84",
+    "data/symbolic_results.json": "e6f2b582d6bb8ee9405453b169600f45653b106d85a02ea713476ae3de50f554",
+    "data/vortex_gw_results.json": "65b1dced7e2139e30d3142105c23a493920d6be08dbc6d515d23590f293db907",
+    "log.md": "54ac6d16d20703b0c0c6f53f0a6da09fad7ee0411ef652adf001a53b5addcce2",
+    "proof.md": "b551e946c9efdc32debd42be29c245edb271ec47dd6ac3335930e323d40cffc2",
+    "src/ah_vortex_gw_solver.cpp": "ce95f6c867ee6c19f4ccc311f237808cce6f052c9b20f4a22d048ecf2b1a4b86",
+    "src/arb_certify.py": "c236da8f9acf510e58aca1a4c20f41f63262e04d36ec9426d1ece22b3b1aa363",
+    "src/literature_audit.py": "cbbe2b670c61a588e4a79b9ea3a4c27e3d02113e20b4974aba0dcf825d7a1b66",
+    "src/symbolic_proofs.py": "797d2c7615b5d89c10f592f8fddcece88ff80a2a1ce0c6c525467968ccc26ede",
+    "src/tamper_tests.py": "43867c96335b2b403e5194f1d0c3a467b1cefd1da1a8a3240801a0839dd7042a",
+    "trace/events.jsonl": "1fca8d76709e77fd4142a4f50b9d5cb4bbbb4487ec80db486a47006abadac1ac",
+    "verify.sh": "d856813eaab337ea35207a724cb5717c08dda2a231b4f1d6aa791c06d806a177"
+  },
+  "schema": "pc3184-manifest/1"
+}
