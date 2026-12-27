@@ -31,7 +31,7 @@ else
   echo "CPP_REPLAY_SKIPPED=no_gpp"
 fi
 
-echo "[5/5] Run 16 adversarial tamper tests"
+echo "[5/5] Run 18 adversarial tamper tests"
 python3 -B src/tamper_tests.py
 
 echo "=== VERIFY_STATUS=PASS ==="

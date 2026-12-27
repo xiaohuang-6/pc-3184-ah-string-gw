@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Certified invariant validator and 16 adversarial tamper tests for PC-003184.
+"""Certified invariant validator and 18 adversarial tamper tests for PC-003184.
 
 Pure stdlib so it runs deterministically in any clean clone without third-party
 packages. Modes:
   --validate-only : verify all committed JSON schemas & physics invariants.
-  (default)       : run --validate-only plus 16 adversarial tamper mutations.
+  (default)       : run --validate-only plus 18 adversarial tamper mutations.
 """
 from __future__ import annotations
 
@@ -35,6 +35,7 @@ def arb_mid(val: str | float | int) -> float:
     s = str(val).strip()
     if s.startswith("[") and "+/-" in s:
         s = s[1:].split("+/-", 1)[0].strip()
+        return 0.0 if s == "" else float(s)
     return float(s)
 
 
@@ -80,6 +81,36 @@ def validate_all(base: Path = ROOT) -> dict:
     # Verify NANOGrav converted value: h2_Omega(f_yr) == conv * (2.4e-15)^2
     ng_om = arb_mid(arb["pta_and_2408"]["pta_table1_2512_converted"]["NANOGrav"]["h2_Omega_fyr_13_3"])
     assert abs(ng_om / (h2om_a2 * (2.4e-15) ** 2) - 1.0) < 1e-10, "NANOGrav conversion inconsistent"
+    # Verify Okada-Seto (2606.26805) Eq. (55) vs Eqs. (54a,b) and exact Eqs. (47)-(49) solution
+    mlb = arb["mixed_loss_branches"]
+    assert "os26_fit_vs_exact_max_rel" not in mlb, "stale OS26 comparison key present"
+    assert "os26_fit_vs_exact_max_abs" not in mlb, "stale OS26 comparison key present"
+    os26_pw_max = arb_mid(mlb["os26_fit_vs_pw_max_rel"])
+    assert abs(os26_pw_max - 0.0355693) < 1e-4, f"OS26 fit vs pw max rel drift: {os26_pw_max}"
+    def _F13(u: float) -> float:
+        return u**3 - 1.5 * u**2 + 3.0 * u - 3.0 * math.log(1.0 + u)
+    os26_td = mlb["os26_time_dependent_vs_exact"]
+    assert len(os26_td["grid"]) == 56, "unexpected OS26 time-dep grid size"
+    for row in os26_td["grid"]:
+        xv = float(row["x"])
+        tv = float(row["tau"])
+        xi_ex = arb_mid(row["x_i_exact"])
+        xi_fit = arb_mid(row["x_i_fit"])
+        ex_m2x = math.exp(-2.0 * xv)
+        g_fit_exp = (0.75 * xv ** (4.0 / 3.0) + 0.25) * ex_m2x + xv / (1.0 + ex_m2x)
+        assert abs(xi_fit - (tv + g_fit_exp)) <= 1e-12 * max(1.0, abs(xi_fit)), "OS26 fit formula mismatch"
+        lhs = _F13(xi_ex ** (1.0 / 3.0))
+        rhs = _F13(xv ** (1.0 / 3.0)) + tv
+        assert abs(lhs - rhs) <= 1e-11 * max(1.0, rhs), f"OS26 exact ODE residual failed at x={xv}, tau={tv}"
+        if xi_ex > 0:
+            rel_exp = (xi_fit - xi_ex) / xi_ex
+            assert abs(arb_mid(row["rel_fit_vs_exact"]) - rel_exp) <= 1e-11 * max(1.0, abs(rel_exp)), "OS26 rel err mismatch"
+    for traj in os26_td["trajectories"].values():
+        tt = arb_mid(traj["tau_tot"])
+        for pt in traj["points"]:
+            xc = arb_mid(pt["x"])
+            tv = arb_mid(pt["tau"])
+            assert abs(_F13(xc ** (1.0 / 3.0)) + tv - tt) <= 1e-11 * max(1.0, tt), "OS26 trajectory residual failed"
 
     # 3. C++17 ANO vortex BVP + mixed-loss GW solver output
     vgw = json.loads((d / "vortex_gw_results.json").read_text(encoding="utf-8"))
@@ -161,6 +192,8 @@ def make_tamper_cases() -> list[tuple[str, callable]]:
         ("T14_corrupt_slope_test", lambda b: edit_json(b, "data/vortex_gw_results.json", lambda o: o["slope_tests"][0].__setitem__("abs_diff", 0.25))),
         ("T15_corrupt_errata_severity", lambda b: edit_json(b, "data/errata_ledger.json", lambda o: o["errata"][0].__setitem__("severity", "minor"))),
         ("T16_corrupt_manifest_sha", lambda b: edit_json(b, "manifest.json", lambda o: o["files"].__setitem__(next(iter(o["files"])), "0" * 64)) if (b / "manifest.json").is_file() else (b / "data/errata_ledger.json").write_text(json.dumps({"schema": "bad"}))),
+        ("T17_corrupt_os26_fit_vs_pw", lambda b: edit_json(b, "data/arb_certificates.json", lambda o: o["mixed_loss_branches"].__setitem__("os26_fit_vs_pw_max_rel", "0.50"))),
+        ("T18_corrupt_os26_exact_xi", lambda b: edit_json(b, "data/arb_certificates.json", lambda o: o["mixed_loss_branches"]["os26_time_dependent_vs_exact"]["grid"][3].__setitem__("x_i_exact", "1.234"))),
     ]
 
 

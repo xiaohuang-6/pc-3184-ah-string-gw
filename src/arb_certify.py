@@ -5,8 +5,9 @@ Certifies:
 1. Harmonic sums zeta(q), Hurwitz-zeta residual tails R(q, N), and 2404.02705
    Gamma decompositions for (Nc, Nk) = (2, 0) and (1, 100).
 2. Exact mixed GW + particle-loss GW energy branching fractions eps_GW(x) for
-   sigma in {0, 1/3, 1/2, 1, 2}, plus exact comparison against Okada-Seto
-   (2606.26805) Eq. (627) ad-hoc e^(-2l/l_c) interpolation.
+   sigma in {0, 1/3, 1/2, 1, 2}, plus exact audit of Okada-Seto (2606.26805)
+   Eq. (55) (L627) against Eqs. (54a,b) and the exact time-dependent solution
+   of Eqs. (47)-(49).
 3. Exact scaling RD plateau integrals, VOS/BOS normalizations (1909.00819),
    1703.06696 radiative-efficiency table audit, 2007.03337 R_QCD / R_ee /
    large-N Weber-Schafheitlin A_RD, A_MD, and certified quadrature of the
@@ -112,6 +113,83 @@ def F_os26_exact_u(u: arb) -> arb:
     return u**3 - arb(3) / 2 * u**2 + 3 * u - 3 * (1 + u).log()
 
 
+def F_os26_prime_u(u: arb) -> arb:
+    return 3 * u**3 / (1 + u)
+
+
+def solve_os26_xi_exact(x: arb, tau: arb) -> tuple[arb, arb]:
+    """Solve F_{1/3}(x_i^(1/3)) = F_{1/3}(x^(1/3)) + tau for x_i = l_i / l_cr."""
+    if float(tau) == 0:
+        return x, arb(0)
+    u_x = x ** (arb(1) / 3) if float(x) > 0 else arb(0)
+    target = F_os26_exact_u(u_x) + tau
+    if float(target) == 0:
+        return arb(0), arb(0)
+    if float(target) < 1:
+        u = (arb(4) * target / 3) ** (arb(1) / 4)
+    else:
+        u = (target + arb(3) / 2 * target ** (arb(2) / 3)) ** (arb(1) / 3)
+    # Use point Newton iterates (mid) to prevent Arb ball-radius blowup during division,
+    # then certify the final enclosure via monotonicity of F_{1/3}.
+    u_pt = u.mid()
+    tol = float(arb("1e-68") * max(arb(1), target))
+    for _ in range(40):
+        res = F_os26_exact_u(u_pt) - target
+        if float(abs(res).upper()) < tol:
+            break
+        step = (res / F_os26_prime_u(u_pt)).mid()
+        u_pt = u_pt - step
+        if float(u_pt) <= 0:
+            u_pt = arb("1e-30")
+    final_res = abs(F_os26_exact_u(u_pt) - target)
+    assert float(final_res.upper()) < 1e-64 * max(1.0, float(target.upper())), (
+        f"Newton failed at x={float(x)}, tau={float(tau)}: res={final_res}"
+    )
+    # Rigorous enclosure: since F'_{1/3} > 0, if |F(u_pt) - target| <= delta and
+    # F'(u_pt) > 0, certify bracket [u_pt - eps, u_pt + eps] rigorously.
+    eps = (final_res * 2 / F_os26_prime_u(u_pt)).upper()
+    if float(eps) == 0:
+        eps = arb("1e-70") * max(arb(1), u_pt)
+    u_lo = max(arb(0), u_pt - eps)
+    u_hi = u_pt + eps
+    assert (F_os26_exact_u(u_lo) < target) and (F_os26_exact_u(u_hi) > target), (
+        f"Enclosure failed at x={float(x)}, tau={float(tau)}"
+    )
+    u_ball = u_lo.union(u_hi)
+    return u_ball**3, final_res
+
+
+def os26_g_fit(x: arb) -> arb:
+    ex = (-2 * x).exp()
+    return (arb(3) / 4 * x ** (arb(4) / 3) + arb(1) / 4) * ex + x / (1 + ex)
+
+
+def os26_g_pw(x: arb) -> arb:
+    return x if float(x) >= 1 else (arb(3) / 4 * x ** (arb(4) / 3) + arb(1) / 4)
+
+
+def _golden_max(fn, a: arb, b: arb, iters: int = 90) -> tuple[arb, arb]:
+    phi = (arb(5).sqrt() - 1) / 2
+    c = b - phi * (b - a)
+    d = a + phi * (b - a)
+    fc, fd = fn(c), fn(d)
+    for _ in range(iters):
+        if fc < fd:
+            a = c
+            c = d
+            fc = fd
+            d = a + phi * (b - a)
+            fd = fn(d)
+        else:
+            b = d
+            d = c
+            fd = fc
+            c = b - phi * (b - a)
+            fc = fn(c)
+    xm = (a + b) / 2
+    return xm, fn(xm)
+
+
 def cert_mixed_loss_branches() -> dict:
     xs = [arb("1e-3"), arb("1e-1"), arb(1), arb(10), arb("1e3"), arb("1e6")]
     branch = {}
@@ -119,48 +197,147 @@ def cert_mixed_loss_branches() -> dict:
         branch[sig] = {}
         for x in xs:
             ev = eps_gw_exact(sig, x)
-            # Verify against direct integral in Arb? Cross-check via derivative at test points
             branch[sig][float(x)] = {"mid": fmt(ev, 28), "rad": rad_str(ev)}
 
-    # Check Okada-Seto (2606.26805) Eq. (627) ad-hoc interpolation:
-    # g_fit(x) = (3/4 x^(4/3) + 1/4) e^(-2x) + x / (1 + e^(-2x))
-    # vs EXACT g_exact(x) = F_os26(x^(1/3)) = x - (3/2) x^(2/3) + 3 x^(1/3) - 3 ln(1 + x^(1/3))
-    # and vs OS26 piecewise g_pw(x) = x for x>=1, (3/4 x^(4/3) + 1/4) for x<1.
-    # Evaluate on log-spaced grid x in [0, 1000]
-    max_fit_vs_exact_abs = arb(0)
-    max_fit_vs_exact_rel = arb(0)
-    max_fit_vs_exact_x = 0.0
-    max_fit_vs_pw_rel = arb(0)
-    os26_samples = []
-    for k in range(0, 61):
-        xv = arb(10) ** (arb(k - 30) / 10)
-        g_fit = (arb(3) / 4 * xv ** (arb(4) / 3) + arb(1) / 4) * (-2 * xv).exp() + xv / (1 + (-2 * xv).exp())
-        g_ex = F_os26_exact_u(xv ** (arb(1) / 3))
-        # Note: OS26 drops the additive shift at x=0 (where g_ex(0)=0 vs g_pw(0)=1/4 because OS26 treats ell=ell_cr as start!)
-        # Actually OS26's ell_i = Gamma G mu t + g(ell/ell_c)*ell_c obeys g(0) = 1/4 for pure particle law,
-        # whereas EXACT mixed ODE gives g_exact(x) = x + g_exact(0) - F(x^(1/3))? No! For fixed t_life(ell_i),
-        # ell_i - ell_c * g_inv = Gamma G mu t => ell_i = Gamma G mu t + ell_c * g_ex(ell/ell_c)!
-        # WAIT: at ell = 0, exact mixed ODE gives ell_i = Gamma G mu t (since ell_i = 0 when t = 0)!
-        # Let's compare OS26 g_fit(x) directly against exact g_ex(x)!
-        diff = abs(g_fit - g_ex)
-        if diff > max_fit_vs_exact_abs:
-            max_fit_vs_exact_abs = diff
-            max_fit_vs_exact_x = float(xv)
-        rel = diff / g_ex if float(g_ex) > 0 else arb(0)
-        if rel > max_fit_vs_exact_rel:
-            max_fit_vs_exact_rel = rel
-        g_pw = xv if float(xv) >= 1 else (arb(3) / 4 * xv ** (arb(4) / 3) + arb(1) / 4)
-        r_pw = abs(g_fit - g_pw) / g_pw
-        if r_pw > max_fit_vs_pw_rel:
-            max_fit_vs_pw_rel = r_pw
-        if k in (10, 20, 25, 30, 35, 40, 50):
-            os26_samples.append({
+    # Audit Okada-Seto (2606.26805) Eq. (55) (L627):
+    #   x_i^fit(x, tau) = tau + g_fit(x),  g_fit(x) = (3/4 x^(4/3) + 1/4) e^(-2x) + x / (1 + e^(-2x))
+    # Part A: Eq. (55) vs Eqs. (54a,b) piecewise approximation:
+    #   x_i^pw(x, tau) = tau + g_pw(x),    g_pw(x)  = (3/4 x^(4/3) + 1/4) for x<1, x for x>=1.
+    # Because tau = Gamma*G*mu*t/l_cr cancels identically, |x_i^fit - x_i^pw| = |g_fit - g_pw|
+    # and the worst-case relative error occurs at tau = 0.
+    scan_xs = [arb(i) / 1000 for i in range(0, 2001)]
+    scan_xs += [arb(10) ** (arb(k) / 50) for k in range(-300, 151)]
+    best_rel = arb(0)
+    best_rel_x = arb(0)
+    best_abs = arb(0)
+    best_abs_x = arb(0)
+    for xv in scan_xs:
+        d = abs(os26_g_fit(xv) - os26_g_pw(xv))
+        r = d / os26_g_pw(xv)
+        if r > best_rel:
+            best_rel = r
+            best_rel_x = xv
+        if d > best_abs:
+            best_abs = d
+            best_abs_x = xv
+    # Refine both maxima continuously on [max(0, x-0.02), min(1, x+0.02)] (or [x-0.02, x+0.02])
+    rel_lo = max(arb("1e-6"), best_rel_x - arb("0.01"))
+    rel_hi = min(arb(1), best_rel_x + arb("0.01"))
+    max_pw_rel_x, max_pw_rel = _golden_max(
+        lambda t: (os26_g_fit(t) - os26_g_pw(t)) / os26_g_pw(t), rel_lo, rel_hi
+    )
+    abs_lo = max(arb("1e-6"), best_abs_x - arb("0.01"))
+    abs_hi = min(arb(1), best_abs_x + arb("0.01"))
+    max_pw_abs_x, max_pw_abs = _golden_max(
+        lambda t: os26_g_fit(t) - os26_g_pw(t), abs_lo, abs_hi
+    )
+    # Also verify no larger discrepancy on x >= 1 (monotone decay from x=1)
+    assert float(max_pw_rel) > float((os26_g_fit(arb(1)) - arb(1)))
+    assert float(max_pw_abs) > float((os26_g_fit(arb(1)) - arb(1)))
+
+    os26_fit_vs_pw_samples = []
+    for xs_str in ["0", "0.01", "0.1", "0.5", "1", "2", "10", "100", "1000"]:
+        xv = arb(xs_str)
+        gf = os26_g_fit(xv)
+        gp = os26_g_pw(xv)
+        diff = gf - gp
+        os26_fit_vs_pw_samples.append({
+            "x": float(xv),
+            "g_os26_fit": fmt(gf, 20),
+            "g_os26_pw": fmt(gp, 20),
+            "abs_diff": fmt(diff, 16),
+            "rel_diff_tau0": fmt(diff / gp, 16),
+        })
+
+    # Part B: Time-dependent test of Eq. (55) and Eqs. (54a,b) against the exact
+    # solution of Eqs. (47)-(49): F_{1/3}(x_i^(1/3)) = F_{1/3}(x^(1/3)) + tau.
+    grid_rows = []
+    for xs_str in ["0", "0.01", "0.1", "1", "10", "100", "1000"]:
+        xv = arb(xs_str)
+        gf = os26_g_fit(xv)
+        gp = os26_g_pw(xv)
+        for ts_str in ["0", "0.01", "0.1", "1", "10", "100", "1000", "1e6"]:
+            tv = arb(ts_str)
+            xi_ex, res = solve_os26_xi_exact(xv, tv)
+            xi_fit = tv + gf
+            xi_pw = tv + gp
+            if float(xi_ex) == 0:
+                rel_fit = None
+                rel_pw = None
+            else:
+                rel_fit = fmt((xi_fit - xi_ex) / xi_ex, 16)
+                rel_pw = fmt((xi_pw - xi_ex) / xi_ex, 16)
+            grid_rows.append({
                 "x": float(xv),
-                "g_exact_mixed": fmt(g_ex, 16),
-                "g_os26_pw": fmt(g_pw, 16),
-                "g_os26_fit": fmt(g_fit, 16),
-                "rel_fit_vs_exact": fmt(rel, 12),
+                "tau": float(tv),
+                "x_i_exact": fmt(xi_ex, 22),
+                "x_i_fit": fmt(xi_fit, 22),
+                "x_i_pw": fmt(xi_pw, 22),
+                "abs_fit_minus_exact": fmt(xi_fit - xi_ex, 16),
+                "rel_fit_vs_exact": rel_fit,
+                "rel_pw_vs_exact": rel_pw,
+                "newton_res": rad_str(res) if float(res) == 0 else f"{float(res.upper()):.3e}",
             })
+
+    # Minimum (most negative) relative error along tau > 0 for x = 0 and x = 1
+    neg_extrema = {}
+    for xs_str in ["0", "1"]:
+        xv = arb(xs_str)
+        gf = os26_g_fit(xv)
+        def neg_rel(t: arb, _xv: arb = xv, _gf: arb = gf) -> arb:
+            xi_ex, _ = solve_os26_xi_exact(_xv, t)
+            return -(t + _gf - xi_ex) / xi_ex
+        t_scan = [arb(10) ** (arb(k) / 40) for k in range(-40, 121)]
+        best_t = max(t_scan, key=lambda t: float(neg_rel(t)))
+        t_lo = best_t / arb("1.2")
+        t_hi = best_t * arb("1.2")
+        tau_star, neg_val = _golden_max(neg_rel, t_lo, t_hi, iters=60)
+        neg_extrema[f"x={xs_str}"] = {
+            "tau_at_min_rel": fmt(tau_star, 16),
+            "min_rel_fit_vs_exact": fmt(-neg_val, 16),
+        }
+
+    # Large-tau asymptotic convergence at x = 0: rel -> -(3/2) * tau^(-1/3)
+    asym_rows = []
+    for ts_str in ["1e2", "1e3", "1e4", "1e6", "1e9"]:
+        tv = arb(ts_str)
+        xi_ex, _ = solve_os26_xi_exact(arb(0), tv)
+        xi_fit = tv + os26_g_fit(arb(0))
+        rel = (xi_fit - xi_ex) / xi_ex
+        asym = -arb(3) / 2 * tv ** (-arb(1) / 3)
+        asym_rows.append({
+            "tau": float(tv),
+            "x_i_exact": fmt(xi_ex, 22),
+            "rel_fit_vs_exact": fmt(rel, 16),
+            "asymptotic_minus_3_2_tau_m1_3": fmt(asym, 16),
+            "ratio_to_asymptotic": fmt(rel / asym, 16),
+        })
+
+    # Exact loop trajectory test: fixed true x_i in {10, 100, 1000} over t/t_tot in [0, 1]
+    trajectories = {}
+    for xi0_str in ["10", "100", "1000"]:
+        xi0 = arb(xi0_str)
+        t_tot = F_os26_exact_u(xi0 ** (arb(1) / 3))
+        pts = []
+        for frac_str in ["0", "0.25", "0.5", "0.75", "0.9", "0.99", "1"]:
+            frac = arb(frac_str)
+            tv = frac * t_tot
+            x_cur, _ = solve_os26_xi_exact(arb(0), t_tot - tv)
+            xi_fit = tv + os26_g_fit(x_cur)
+            xi_pw = tv + os26_g_pw(x_cur)
+            pts.append({
+                "t_over_t_tot": float(frac),
+                "tau": fmt(tv, 16),
+                "x": fmt(x_cur, 16),
+                "x_i_fit": fmt(xi_fit, 16),
+                "x_i_pw": fmt(xi_pw, 16),
+                "rel_fit_vs_true": fmt((xi_fit - xi0) / xi0, 16),
+                "rel_pw_vs_true": fmt((xi_pw - xi0) / xi0, 16),
+            })
+        trajectories[f"x_i={xi0_str}"] = {
+            "tau_tot": fmt(t_tot, 20),
+            "points": pts,
+        }
 
     # Exact RD plateau suppression ratio for sigma = 0 (network loops, kap_p = 4.057, Gamma = 137.5, alpha = 0.10)
     alpha = arb("0.10")
@@ -193,11 +370,18 @@ def cert_mixed_loss_branches() -> dict:
 
     return {
         "eps_gw_exact": branch,
-        "os26_fit_vs_exact_max_abs": fmt(max_fit_vs_exact_abs, 16),
-        "os26_fit_vs_exact_max_abs_x": max_fit_vs_exact_x,
-        "os26_fit_vs_exact_max_rel": fmt(max_fit_vs_exact_rel, 16),
-        "os26_fit_vs_pw_max_rel": fmt(max_fit_vs_pw_rel, 16),
-        "os26_samples": os26_samples,
+        "os26_fit_vs_pw_max_rel": fmt(max_pw_rel, 16),
+        "os26_fit_vs_pw_max_rel_x": fmt(max_pw_rel_x, 16),
+        "os26_fit_vs_pw_max_abs": fmt(max_pw_abs, 16),
+        "os26_fit_vs_pw_max_abs_x": fmt(max_pw_abs_x, 16),
+        "os26_fit_vs_pw_samples": os26_fit_vs_pw_samples,
+        "os26_time_dependent_vs_exact": {
+            "equation": "F_{1/3}(x_i^(1/3)) = F_{1/3}(x^(1/3)) + tau, tau = Gamma*G*mu*t/l_cr",
+            "grid": grid_rows,
+            "min_rel_extrema": neg_extrema,
+            "large_tau_asymptotics_x0": asym_rows,
+            "trajectories": trajectories,
+        },
         "sigma0_rd_plateau_table": sig0_table,
         "os26_lcr_prefactor_L548": fmt(c_548, 25),
         "os26_lcr_prefactor_L504": fmt(c_504, 25),
@@ -404,8 +588,13 @@ def main() -> None:
           "tail(1e9)=", res["harmonics"]["hurwitz_tail_fractions"]["4/3"]["1000000000"]["exact_frac"])
     print("  Gamma(2,0)=", res["harmonics"]["gamma_2404_Nc2_Nk0"][:12],
           "Gamma(1,100)=", res["harmonics"]["gamma_2404_Nc1_Nk100"][:12])
-    print("  OS26 fit_vs_exact max_rel=", res["mixed_loss_branches"]["os26_fit_vs_exact_max_rel"][:12],
-          "max_abs=", res["mixed_loss_branches"]["os26_fit_vs_exact_max_abs"][:12])
+    print("  OS26 fit_vs_pw max_rel=", res["mixed_loss_branches"]["os26_fit_vs_pw_max_rel"][:12],
+          "at x=", res["mixed_loss_branches"]["os26_fit_vs_pw_max_rel_x"][:10],
+          "max_abs=", res["mixed_loss_branches"]["os26_fit_vs_pw_max_abs"][:12])
+    print("  OS26 time_dep min_rel(x=0)=",
+          res["mixed_loss_branches"]["os26_time_dependent_vs_exact"]["min_rel_extrema"]["x=0"]["min_rel_fit_vs_exact"][:12],
+          "at tau=",
+          res["mixed_loss_branches"]["os26_time_dependent_vs_exact"]["min_rel_extrema"]["x=0"]["tau_at_min_rel"][:10])
     print("  sig0/NG plateau ratio @ 1e-7 =", res["mixed_loss_branches"]["sigma0_rd_plateau_table"]["1e-7"]["plateau_ratio_sig0_over_ng"][:14])
     print("  h2_Omega_over_A2 =", res["pta_and_2408"]["h2_Omega_over_A2"][:16])
     print("  NANOGrav h2_Omega(f_yr) =", res["pta_and_2408"]["pta_table1_2512_converted"]["NANOGrav"]["h2_Omega_fyr_13_3"])

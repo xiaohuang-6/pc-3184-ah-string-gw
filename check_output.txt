@@ -7,7 +7,7 @@ VALIDATE_ALL=OK (errata=22, vortices=8, slopes=9)
 PYC_COUNT=0
 [4/5] Optional full C++17 rebuild check (if g++ available)
 CPP_REPLAY_BYTE_IDENTICAL=OK
-[5/5] Run 16 adversarial tamper tests
+[5/5] Run 18 adversarial tamper tests
 VALIDATE_ALL=OK (errata=22, vortices=8, slopes=9)
-TAMPER_TESTS_REJECTED=16/16
+TAMPER_TESTS_REJECTED=18/18
 === VERIFY_STATUS=PASS ===
